@@ -1,58 +1,93 @@
 # MoodSyncAI
 
-MoodSyncAI is a smart music recommendation app that detects your emotional state using computer vision and curates a personalized Spotify playlist to match your mood. By analyzing facial expressions, MoodSyncAI enhances the music-listening experience, offering tracks that align with your current emotions.
+MoodSyncAI is a mood-based music app. It reads your facial expression through your webcam, works out your mood, and builds a private Spotify playlist to match.
 
-#  Features
+## Features
 
-##  🎭 Mood Detection via Camera
+### 🎭 Mood detection via camera
+- Detects your face with OpenCV and classifies its expression with [DeepFace](https://github.com/serengil/deepface) (TensorFlow).
+- Watches for about 5 seconds and picks the most frequent emotion: happy, sad, angry, fear, disgust, surprise or neutral.
+- All image processing happens **locally on your machine**. No frames are stored or sent anywhere.
 
-*  Uses facial recognition and emotion detection to analyze your mood in real time.
+### 🎵 Mood-based playlists
+- Signs in with Spotify (OAuth) and creates a **private** playlist in your account.
 
-*  Leverages computer vision using OpenCV, and ML through the use of TensorFlow and Deepface library for facial analysis with pre-trained models.
+| Mood     | Music                       |
+|----------|-----------------------------|
+| Happy    | Upbeat pop, chart hits      |
+| Sad      | Acoustic, mellow, slow R&B  |
+| Angry    | Rap, hip-hop, intense beats |
+| Fear     | Calm, ambient               |
+| Disgust  | Alternative, grunge         |
+| Surprise | Dance, electronic           |
+| Neutral  | Chill lo-fi, smooth pop     |
 
-*  Classifies moods into predefined categories: Happy, Sad, Neutral, Surprised, Angry
+## Tech stack
+- **Backend:** Python, Flask
+- **Computer vision / ML:** OpenCV, DeepFace, TensorFlow
+- **Music:** Spotify Web API via [spotipy](https://github.com/spotipy-dev/spotipy)
+- **Frontend:** HTML and plain JavaScript
 
-##  🎵 Mood-Based Music Recommendations
+## Getting started
 
-*  Integrates with Spotify to curate mood-based playlists.
+### 1. Create a Spotify app
+1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and create an app.
+2. Under **Redirect URIs**, add exactly: `http://127.0.0.1:8237/callback`
+   (Spotify no longer accepts `localhost`; use `127.0.0.1`.)
+3. Copy the app's **Client ID** and **Client Secret**.
 
-*  Dynamically selects tracks that best fit your emotional state:
+### 2. Install
+Requires Python 3.10 or later and a webcam.
 
-   *  Happy: Upbeat pop, energetic EDM, or feel-good anthems.
+```bash
+git clone https://github.com/AyaanM6/MoodSyncAI.git
+cd MoodSyncAI
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-   *  Sad: Soft indie, emotional ballads, or soothing instrumentals.
+### 3. Configure your secrets
+```bash
+cp .env.example .env
+```
+Edit `.env` and fill in `SPOTIPY_CLIENT_ID`, `SPOTIPY_CLIENT_SECRET` and `FLASK_SECRET_KEY`.
+`.env` is git-ignored. **Never commit it.**
 
-   * Stressed: Lo-fi beats, classical music, or calming acoustic tracks.
+### 4. Run
+```bash
+python main.py
+```
+Open <http://127.0.0.1:8237>, sign in with Spotify, and click **Get Playlist**.
 
-   * Excited: High-energy rock, hip-hop, or dance music.
+Want to try only the emotion detection, without Spotify? Run `python emotion.py`.
 
-   * Relaxed: Jazz, ambient, or nature sounds.
+## Configuration
 
-##  🔄 User Feedback & Personalization
+| Variable                | Required | Default                          | Description                                    |
+|-------------------------|----------|----------------------------------|------------------------------------------------|
+| `SPOTIPY_CLIENT_ID`     | yes      | none                             | Spotify app client ID                          |
+| `SPOTIPY_CLIENT_SECRET` | yes      | none                             | Spotify app client secret                      |
+| `SPOTIPY_REDIRECT_URI`  | no       | `http://127.0.0.1:8237/callback` | Must match the URI set in your Spotify app     |
+| `FLASK_SECRET_KEY`      | no       | random on each start             | Signs session cookies                          |
+| `FLASK_HOST`            | no       | `127.0.0.1`                      | Interface to bind                              |
+| `FLASK_PORT`            | no       | `8237`                           | Port                                           |
+| `FLASK_DEBUG`           | no       | `0`                              | Flask debug mode. Local development only       |
+| `CAMERA_INDEX`          | no       | `0`                              | Which webcam to use                            |
 
-*  Users can rate how well the recommended playlist matches their mood.
+## Security & privacy
+- Credentials come only from environment variables. Nothing secret lives in the code.
+- Spotify tokens live in your browser's session cookie. They're never written to disk.
+- The app asks only for the `playlist-modify-private` scope.
+- OAuth `state` checks and CSRF tokens protect the login and playlist actions.
+- The app is meant to run locally, on `127.0.0.1` by default. See [SECURITY.md](SECURITY.md) before exposing it on a network.
 
-*  Manual mood adjustment option to refine recommendations.
+Found a vulnerability? Please report it privately as described in [SECURITY.md](SECURITY.md).
 
-*  Feedback loop to improve future suggestions through machine learning.
+## Contributing
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-#  Tech Stack
-
-*  Frontend: React Native (for mobile) or React (for web)
-
-*  Backend: Node.js with Express.js
-
-*  Database: MongoDB or Firebase (for user preferences & history)
-
-*  Machine Learning: TensorFlow.js / OpenCV for emotion detection
-
-*  API Integrations:
-
-    * Spotify API for fetching and playing music
-
-    * Emotion Detection API (Affectiva, Azure, or Google Cloud Vision) for mood analysis
-
-
-
-Start syncing your emotions with music today! 🎶
-
+## Roadmap
+- Rate how well a playlist matches your mood
+- Let users adjust the detected mood by hand
+- Improve recommendations from user feedback
