@@ -91,3 +91,6 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
 - Rate how well a playlist matches your mood
 - Let users adjust the detected mood by hand
 - Improve recommendations from user feedback
+
+## License
+Released under the [MIT License](LICENSE).
